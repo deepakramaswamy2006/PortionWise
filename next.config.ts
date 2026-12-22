@@ -1,9 +1,22 @@
+import os from "node:os";
 import type { NextConfig } from "next";
 
+function getLocalDevOrigins(): string[] {
+  const origins = new Set<string>(["localhost", "127.0.0.1"]);
+  const interfaces = os.networkInterfaces();
+  for (const entries of Object.values(interfaces)) {
+    if (!entries) continue;
+    for (const info of entries) {
+      if (info.family === "IPv4" && !info.internal) {
+        origins.add(info.address);
+      }
+    }
+  }
+  return Array.from(origins);
+}
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  allowedDevOrigins: getLocalDevOrigins(),
   turbopack: {
     rules: {
       "*.css": {
